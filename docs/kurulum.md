@@ -8,10 +8,10 @@ Sunucuda root kabuğu, cPanel/WHM, `/usr/bin/python3`, `rsync`, `/usr/local/cpan
 
 Yedeklerin gideceği yeri önceden hazırlayın: FTP hesabı, S3 kovası veya bir bulut uygulaması. Kurulum hedef oluşturmaz.
 
-Paketi sunucuya root olarak alın. Arşivde parola ve veritabanı yoktur.
+Paketi sunucuya root olarak alın. Depoda parola ve veritabanı yoktur.
 
 ```bash
-unzip cpbackup-kurulum.zip -d /root/cpbackup
+git clone https://github.com/webifytr/cpbackup.git /root/cpbackup
 cd /root/cpbackup
 bash install.sh
 ```
@@ -28,7 +28,7 @@ Betik şunları yapar:
 
 ## 2. Yükseltme
 
-Yeni zip’i boş bir dizine açın ve yine `bash install.sh` çalıştırın. Program dosyaları değişir, görevler ve hedefler durur. Servis yeniden başladığı için o anda `pkgacct` ile paketlenen hesap yarıda kalır. Yükseltmeyi kuyruk boşken yapın.
+`/root/cpbackup` içinde `git pull` ve ardından `bash install.sh` çalıştırın. Program dosyaları değişir, görevler ve hedefler durur. Servis yeniden başladığı için o anda `pkgacct` ile paketlenen hesap yarıda kalır. Yükseltmeyi kuyruk boşken yapın.
 
 ```bash
 systemctl is-active cpbackup.service
