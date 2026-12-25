@@ -50,6 +50,19 @@ Packages are built with cPanel’s own tools, `pkgacct` and `restorepkg`. A full
 | S3-compatible storage | Wasabi, DigitalOcean Spaces, Backblaze B2, and custom endpoints |
 | Google Drive, Dropbox, OneDrive | OAuth with your own application |
 
+## Screenshots
+
+<img src="docs/assets/ekran-ozet.png" alt="WHM overview" width="100%">
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>Partial restore</b><br><br><img src="docs/assets/ekran-geri.png" alt="Partial restore"></td>
+<td width="50%" valign="top"><b>Customer screen (cPanel)</b><br><br><img src="docs/assets/ekran-musteri.png" alt="Customer screen (cPanel)"><br><br><b>Backup jobs</b><br><br><img src="docs/assets/ekran-gorevler.png" alt="Backup jobs"></td>
+</tr>
+</table>
+
+<sub>Accounts and server names shown are sample data.</sub>
+
 ## How it works
 
 ```mermaid

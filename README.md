@@ -48,6 +48,19 @@ Paketler cPanel’in kendi araçlarıyla (`pkgacct` ve `restorepkg`) hazırlanı
 | S3 uyumlu depo | Wasabi, DigitalOcean Spaces, Backblaze B2 ve özel uç noktalar |
 | Google Drive, Dropbox, OneDrive | Kendi uygulamanızla OAuth |
 
+## Ekran görüntüleri
+
+<img src="docs/assets/ekran-ozet.png" alt="WHM özeti" width="100%">
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>Parça geri yükleme</b><br><br><img src="docs/assets/ekran-geri.png" alt="Parça geri yükleme"></td>
+<td width="50%" valign="top"><b>Müşteri ekranı (cPanel)</b><br><br><img src="docs/assets/ekran-musteri.png" alt="Müşteri ekranı (cPanel)"><br><br><b>Yedek görevleri</b><br><br><img src="docs/assets/ekran-gorevler.png" alt="Yedek görevleri"></td>
+</tr>
+</table>
+
+<sub>Görüntülerdeki hesaplar ve sunucu adları örnektir.</sub>
+
 ## Nasıl çalışır?
 
 ```mermaid
