@@ -10,6 +10,7 @@
 ![Panel](https://img.shields.io/badge/panel-cPanel%20%2F%20WHM-241f20)
 ![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/ui-React%2018-149eca?logo=react&logoColor=white)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 [Installation](#installation) ·
 [Features](#features) ·
@@ -129,3 +130,7 @@ Remote backup files stay in both cases.
 - [Installation guide](docs/kurulum.md) (Turkish)
 - [Usage guide](docs/kullanim.md) (Turkish)
 - [Changelog](CHANGELOG.md)
+
+## License
+
+cPBackup is released under the [MIT License](LICENSE). You are free to use, modify, and distribute it. The software comes without warranty.

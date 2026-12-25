@@ -10,6 +10,7 @@
 ![Panel](https://img.shields.io/badge/panel-cPanel%20%2F%20WHM-241f20)
 ![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/aray%C3%BCz-React%2018-149eca?logo=react&logoColor=white)
+[![Lisans](https://img.shields.io/badge/lisans-MIT-2ea44f)](LICENSE)
 
 [Kurulum](#kurulum) ·
 [Özellikler](#özellikler) ·
@@ -189,3 +190,7 @@ npm run build
 </details>
 
 Sürüm numarası `engine/config.py` içindeki `VERSION` değeridir ve [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
+
+## Lisans
+
+cPBackup [MIT lisansı](LICENSE) ile dağıtılır. Ücretsiz kullanabilir, değiştirebilir ve dağıtabilirsiniz. Yazılım garanti verilmeden sunulur.
