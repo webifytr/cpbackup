@@ -6,7 +6,7 @@
 
 **cPanel hesaplarını yedekleyin, istediğiniz depoya gönderin, panelden geri yükleyin.**
 
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.1.4-ff6c2c)](CHANGELOG.md)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.2.0-ff6c2c)](CHANGELOG.md)
 ![Panel](https://img.shields.io/badge/panel-cPanel%20%2F%20WHM-241f20)
 ![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/aray%C3%BCz-React%2018-149eca?logo=react&logoColor=white)
@@ -33,7 +33,7 @@ Paketler cPanel’in kendi araçlarıyla (`pkgacct` ve `restorepkg`) hazırlanı
 | 🗓️ **Zamanlanmış yedek** | Günlük veya haftalık görev, hesap seçimi, saklama adedi ve hesap başına boyut tavanı |
 | 🧩 **Seçmeli içerik** | Dosya, veritabanı, e-posta, FTP, cron, alan adı ve SSL dahil dokuz içerik kutusu |
 | ♻️ **Tam geri yükleme** | WHM’den veya cPanel’den, hesap adı yazılarak onaylanır |
-| 🔍 **Parça geri yükleme** | Tek dosya, klasör, veritabanı veya posta kutusu. Önizleme canlı siteye dokunmaz |
+| 🔍 **Parça geri yükleme** | Site dosyaları, veritabanı, e-posta veya SSL ayrı ayrı seçilir. Önizleme canlı siteye dokunmaz |
 | 👤 **Müşteri ekranı** | Müşteri kendi yedeğini alır, geri yükler ve elle aldığı yedeği siler |
 | 🔒 **Kilit ve yeniden deneme** | Önemli yedeği silinmeye karşı kilitleyin, yalnız hatalı hesapları yeniden deneyin |
 | ⚙️ **Kaynak kontrolü** | Yük sınırı, CPU ve disk önceliği. Aynı anda tek hesap işlenir |

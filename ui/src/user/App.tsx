@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PieceDialog } from "@/components/piece-dialog"
 import { StatusBadge } from "@/components/status-badge"
-import { CONTENT_BITS, FULL_CONTAINS, formatBytes, panelHome } from "@/lib/api"
+import { CONTENT_BITS, FULL_CONTAINS, formatBytes, panelHome, type PieceGroup, type PieceItem } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 type Item = {
@@ -70,11 +71,8 @@ export function UserApp() {
   const [emailContents, setEmailContents] = useState(true)
   const [excludeJunk, setExcludeJunk] = useState(false)
   const [piece, setPiece] = useState<Item | null>(null)
-  const [entries, setEntries] = useState<{ kind: string; path: string; size_bytes: number }[]>([])
-  const [pickedPaths, setPickedPaths] = useState<string[]>([])
-  const [preview, setPreview] = useState(true)
+  const [groups, setGroups] = useState<PieceGroup[]>([])
   const [pieceNote, setPieceNote] = useState("")
-  const [pieceConfirm, setPieceConfirm] = useState("")
 
   const load = useCallback(() => {
     userApi<ListResponse>("list")
@@ -143,33 +141,30 @@ export function UserApp() {
 
   async function openPiece(item: Item) {
     setPiece(item)
-    setEntries([])
-    setPickedPaths([])
-    setPreview(true)
-    setPieceConfirm("")
+    setGroups([])
     setPieceNote("Liste hazırlanıyor.")
     try {
-      const result = await userApi<{ items: { kind: string; path: string; size_bytes: number }[]; pending?: boolean; message?: string }>(
+      const result = await userApi<{ groups: PieceGroup[]; pending?: boolean; message?: string }>(
         "entries",
         undefined,
         `&id=${item.id}`,
       )
-      setEntries(result.items || [])
+      setGroups(result.groups || [])
       setPieceNote(result.pending ? (result.message || "İç liste henüz yok.") : "")
     } catch (reason) {
       setPieceNote(reason instanceof Error ? reason.message : "Liste alınamadı.")
     }
   }
 
-  async function startPiece() {
+  async function startPiece(items: PieceItem[], preview: boolean, confirmText: string) {
     if (!piece) return
     setBusy(true)
     try {
       await userApi("partial", {
         id: piece.id,
-        confirm: preview ? data?.account : pieceConfirm,
+        confirm: preview ? data?.account : confirmText,
         preview,
-        items: entries.filter((item) => pickedPaths.includes(item.path)).map((item) => ({ kind: item.kind, path: item.path })),
+        items: items.map((item) => ({ kind: item.kind, path: item.path })),
       })
       setPiece(null)
       setNotice(preview ? "Önizleme kuyruğa alındı. Dosyalar cpbackup-onizleme klasörüne çıkar." : "Parça geri yükleme kuyruğa alındı.")
@@ -414,36 +409,15 @@ export function UserApp() {
           </DialogHeader>
         </DialogContent>
       </Dialog>
-      <Dialog open={piece !== null} onOpenChange={(open) => !open && setPiece(null)}>
-        <DialogContent className="max-h-[80vh] overflow-auto">
-          <DialogHeader>
-            <DialogTitle>Parça geri yükleme</DialogTitle>
-            <DialogDescription>Önizleme canlı siteyi ve postayı değiştirmez. Üzerine yazma hesap adını ister.</DialogDescription>
-          </DialogHeader>
-          {pieceNote ? <p className="text-sm text-muted-foreground">{pieceNote}</p> : null}
-          <div className="max-h-64 overflow-auto rounded-md border">
-            {entries.map((item) => (
-              <label key={`${item.kind}:${item.path}`} className="flex items-center gap-2 border-b px-3 py-2 text-sm last:border-0">
-                <input
-                  type="checkbox"
-                  checked={pickedPaths.includes(item.path)}
-                  onChange={() => setPickedPaths((current) => current.includes(item.path) ? current.filter((path) => path !== item.path) : [...current, item.path])}
-                />
-                <span className="min-w-0 flex-1 truncate">{item.path}</span>
-              </label>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={preview} onChange={() => setPreview((value) => !value)} />
-            Önizleme (cpbackup-onizleme)
-          </label>
-          {!preview ? <Input value={pieceConfirm} onChange={(event) => setPieceConfirm(event.target.value)} placeholder={data?.account || "hesap adı"} /> : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPiece(null)}>Vazgeç</Button>
-            <Button disabled={busy || pickedPaths.length === 0 || (!preview && pieceConfirm !== data?.account)} onClick={startPiece}>Uygula</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PieceDialog
+        open={piece !== null}
+        account={data?.account || ""}
+        groups={groups}
+        note={pieceNote}
+        busy={busy}
+        onClose={() => setPiece(null)}
+        onApply={startPiece}
+      />
       <Dialog open={remove !== null} onOpenChange={(open) => !open && setRemove(null)}>
         <DialogContent>
           <DialogHeader>

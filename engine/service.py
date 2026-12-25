@@ -51,6 +51,7 @@ from engine.db import connect, get_setting, set_setting
 from engine.ftpclient import FTPError
 from engine.indexpkg import build_rows, repack_skipping
 from engine.partialrest import apply_selection, contact_email
+from engine.pieces import group_rows, valid_piece
 from engine.secret import ensure_key, reveal, seal, seal_stored
 from engine.stores import StoreError, auth_url, dest_kind, exchange_code, extra_of, open_store, public_extra
 
@@ -2310,7 +2311,7 @@ def _locked_names(account):
     return [str(row["remote_path"]).replace("\\", "/").rsplit("/", 1)[-1] for row in rows]
 
 
-def list_backup_entries(run_id, kind="", query="", index=True):
+def list_backup_entries(run_id, index=True):
     run_id = _as_int(run_id, "Kimlik", 1, 10 ** 9)
     conn = connect()
     try:
@@ -2320,7 +2321,7 @@ def list_backup_entries(run_id, kind="", query="", index=True):
     if count == 0 and not index:
         return {
             "ok": True,
-            "items": [],
+            "groups": [],
             "pending": True,
             "message": "Bu yedeğin iç listesi henüz yok. WHM geri yükleme ekranından bir kez açılınca hazırlanır; büyük hesapta indirme uzun sürer.",
         }
@@ -2328,23 +2329,14 @@ def list_backup_entries(run_id, kind="", query="", index=True):
         ensure_backup_index(run_id)
     conn = connect()
     try:
-        rows = conn.execute(
-            "SELECT kind, path, size_bytes FROM backup_entries WHERE run_id=? ORDER BY kind, path LIMIT 800",
-            (run_id,),
-        ).fetchall()
+        owner = conn.execute("SELECT account FROM runs WHERE id=?", (run_id,)).fetchone()
+        if owner is None:
+            raise ValueError("Yedek kaydı bulunamadı.")
+        rows = conn.execute("SELECT kind, path, size_bytes FROM backup_entries WHERE run_id=?", (run_id,))
+        groups = group_rows(rows, owner["account"])
     finally:
         conn.close()
-    needle = str(query or "").strip().lower()
-    items = []
-    for row in rows:
-        if kind and row["kind"] != kind:
-            continue
-        if needle and needle not in row["path"].lower():
-            continue
-        items.append({"kind": row["kind"], "path": row["path"], "size_bytes": row["size_bytes"]})
-        if len(items) >= 400:
-            break
-    return {"ok": True, "items": items, "pending": False}
+    return {"ok": True, "groups": groups, "pending": False}
 
 
 def ensure_backup_index(run_id):
@@ -2380,16 +2372,12 @@ def enqueue_partial(run_id, confirm, preview, items):
     if not isinstance(items, list) or not items:
         raise ValueError("Geri yüklenecek parça seçilmedi.")
     clean = []
-    for item in items[:40]:
+    for item in items[:1000]:
         if not isinstance(item, dict):
             continue
         kind = str(item.get("kind") or "")
         path = str(item.get("path") or "").replace("\\", "/").lstrip("/")
-        if kind not in ("file", "dir", "database", "mailbox"):
-            continue
-        if not path or ".." in path.split("/"):
-            continue
-        if kind in ("file", "dir") and not path.startswith("homedir/"):
+        if not valid_piece(kind, path):
             continue
         clean.append({"kind": kind, "path": path})
     if not clean:

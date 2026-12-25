@@ -6,7 +6,7 @@
 
 **Back up cPanel accounts, send them to the storage you choose, and restore them from the panel.**
 
-[![Version](https://img.shields.io/badge/version-1.1.4-ff6c2c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-ff6c2c)](CHANGELOG.md)
 ![Panel](https://img.shields.io/badge/panel-cPanel%20%2F%20WHM-241f20)
 ![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/ui-React%2018-149eca?logo=react&logoColor=white)
@@ -35,7 +35,7 @@ Packages are built with cPanel’s own tools, `pkgacct` and `restorepkg`. A full
 | 🗓️ **Scheduled backups** | Daily or weekly jobs, account selection, retention count, and a size cap per account |
 | 🧩 **Selectable content** | Nine content boxes, including files, databases, email, FTP, cron, domains, and SSL |
 | ♻️ **Full restore** | From WHM or cPanel, confirmed by typing the account name |
-| 🔍 **Partial restore** | A single file, folder, database, or mailbox. Preview leaves the live site untouched |
+| 🔍 **Partial restore** | Pick site files, databases, mailboxes, or SSL separately. Preview leaves the live site untouched |
 | 👤 **Customer screen** | Customers create and restore their own backups, and delete their manual ones |
 | 🔒 **Lock and retry** | Protect a backup from rotation, or retry only the accounts that failed |
 | ⚙️ **Resource control** | Load limit, CPU and disk priority. One account is processed at a time |

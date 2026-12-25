@@ -2,6 +2,25 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimindedir. Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## 1.2.0 - 2026-12-25
+
+### Added
+
+- Parça geri yükleme ekranı içeriği gruplar: site dosyaları, veritabanları, e-posta, SSL sertifikaları ve diğer klasörler. Grup tek tıkla seçilir, istenirse açılıp öğe öğe seçilir.
+- SSL sertifikası tek başına geri yüklenir. Süresi dolmuş sertifika ve hesapta olmayan alan adı reddedilir.
+
+### Fixed
+
+- Dosya ve posta kutusu parçaları arşivde bulunamıyordu. Kök klasörü hesap adı olan paketler artık okunur.
+- Büyük hesapta posta kutuları listede görünmüyordu. Liste artık 400 kayıtta kesilmez.
+- Sembolik bağlantı içeren klasör geri yüklenirken işlem yarıda kalmaz.
+- Yeniden oluşturulan veritabanı müşterinin cPanel hesabına bağlanır.
+
+### Security
+
+- Parça geri yüklemede dosyalar root yerine hesabın kendi yetkisiyle yazılır.
+- Başka hesaba ait veritabanının üzerine yazılmaz.
+
 ## 1.1.4 - 2026-12-25
 
 ### Fixed

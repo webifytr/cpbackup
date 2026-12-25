@@ -1,6 +1,6 @@
 # Kullanım kılavuzu
 
-cPBackup 1.1.4. Yönetici işleri WHM’deki **cPBackup** ekranındadır. Müşteri işleri cPanel’deki **cPBackup Yedekler** ekranındadır.
+cPBackup 1.2.0. Yönetici işleri WHM’deki **cPBackup** ekranındadır. Müşteri işleri cPanel’deki **cPBackup Yedekler** ekranındadır.
 
 ## WHM ekranları
 
@@ -106,11 +106,21 @@ WHM → Geri yükle. Hesabı arayın.
 
 - **İndir**, arşivi spool’a çeker ve tarayıcıya verir.
 - **Geri yükle**, `restorepkg` ile hesabın tamamını seçilen arşivle değiştirir. Hesap adının yazılması gerekir.
-- **Parça**, arşivin içinden dosya, dizin, veritabanı veya posta kutusu seçtirir.
+- **Parça**, yedeğin içinden yalnız seçtiğiniz bölümü geri yükler.
+
+| Grup | Geri yüklenen |
+| --- | --- |
+| Site dosyaları | `public_html` ve site barındıran diğer klasörler |
+| Veritabanları | Seçilen MySQL veritabanları |
+| E-posta | Posta kutularındaki iletiler. Kutu cPanel’de yoksa önce adresi oluşturun |
+| SSL sertifikaları | Alan adına kurulu sertifika. Süresi dolmuşsa kurulmaz |
+| Diğer klasörler | Ev dizinindeki diğer klasörler |
+
+Üzerine yazma, yedekten sonra eklenmiş dosyaları silmez.
 
 Önizleme, dosyaları `/home/HESAP/cpbackup-onizleme/` altına çıkar. Canlı site, veritabanı ve posta durur. Üzerine yazma hesap adını ister.
 
-Veritabanı üzerine yazma, o `.sql` dosyasını mevcut sunucuya içeri alır. Posta kutusu üzerine yazma yalnız o Maildir’i değiştirir. Ev dizini dışındaki panel dosyaları listede görünebilir ve geri yüklenmez.
+Veritabanı üzerine yazma, o `.sql` dosyasını mevcut sunucuya içeri alır. Posta kutusu üzerine yazma yalnız o Maildir’i değiştirir.
 
 Eski bir yedekte iç liste yoktur. WHM parçayı ilk açtığında arşiv bir kez iner ve indekslenir. Büyük hesapta bu uzun sürer. cPanel listesi indeks yoksa WHM’nin bir kez açmasını ister. İndirme, müşteri isteğinin zaman sınırına sığmayabilir.
 

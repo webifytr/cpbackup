@@ -94,6 +94,20 @@ export type BackupRun = {
   log?: string
 }
 
+export type PieceItem = {
+  kind: string
+  path: string
+  label: string
+  size_bytes: number
+}
+
+export type PieceGroup = {
+  id: string
+  label: string
+  size_bytes: number
+  items: PieceItem[]
+}
+
 export type Account = {
   user: string
   domain: string

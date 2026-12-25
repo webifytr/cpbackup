@@ -125,7 +125,7 @@ def _dispatch(action, payload, params):
     if action == "restore.partial":
         return enqueue_partial(payload.get("id"), payload.get("confirm"), payload.get("preview"), payload.get("items") or [])
     if action == "backup.entries":
-        return list_backup_entries((params.get("id") or [None])[0], (params.get("kind") or [""])[0], (params.get("q") or [""])[0])
+        return list_backup_entries((params.get("id") or [None])[0])
     if action == "run.lock":
         return set_run_lock(payload.get("id"), payload.get("locked"))
     if action == "batch.retry_failed":

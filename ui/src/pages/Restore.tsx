@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
-import { api, formatBytes, type BackupRun } from "@/lib/api"
+import { api, formatBytes, type BackupRun, type PieceGroup, type PieceItem } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import { PieceDialog } from "@/components/piece-dialog"
 import { StatusBadge } from "@/components/status-badge"
 import { cn } from "@/lib/utils"
 
@@ -24,11 +25,8 @@ export function Restore({ onNotify }: { onNotify: (message: string, error?: bool
   const [force, setForce] = useState(false)
   const [busy, setBusy] = useState(false)
   const [piece, setPiece] = useState<BackupRun | null>(null)
-  const [entries, setEntries] = useState<{ kind: string; path: string; size_bytes: number }[]>([])
-  const [pickedPaths, setPickedPaths] = useState<string[]>([])
-  const [preview, setPreview] = useState(true)
+  const [groups, setGroups] = useState<PieceGroup[]>([])
   const [pieceNote, setPieceNote] = useState("")
-  const [pieceConfirm, setPieceConfirm] = useState("")
 
   useEffect(() => {
     api<{ data: AccountHit[] }>("accounts.directory")
@@ -71,37 +69,30 @@ export function Restore({ onNotify }: { onNotify: (message: string, error?: bool
 
   async function openPiece(row: BackupRun) {
     setPiece(row)
-    setEntries([])
-    setPickedPaths([])
-    setPreview(true)
-    setPieceConfirm("")
+    setGroups([])
     setPieceNote("Liste hazırlanıyor. Eski yedekte arşiv bir kez indirilir; büyük hesapta bu uzun sürer.")
     try {
-      const result = await api<{ items: { kind: string; path: string; size_bytes: number }[]; message?: string }>(
+      const result = await api<{ groups: PieceGroup[]; message?: string }>(
         "backup.entries",
         undefined,
         `&id=${row.id}`,
       )
-      setEntries(result.items || [])
-      setPieceNote(result.message || (result.items?.length ? "" : "Bu arşivde listelenecek parça yok."))
+      setGroups(result.groups || [])
+      setPieceNote(result.message || (result.groups?.length ? "" : "Bu arşivde listelenecek parça yok."))
     } catch (error) {
       setPieceNote(error instanceof Error ? error.message : "Liste alınamadı")
     }
   }
 
-  function togglePiece(path: string) {
-    setPickedPaths((current) => current.includes(path) ? current.filter((item) => item !== path) : [...current, path])
-  }
-
-  async function startPiece() {
+  async function startPiece(items: PieceItem[], preview: boolean, confirmText: string) {
     if (!piece || !picked) return
     setBusy(true)
     try {
       await api("restore.partial", {
         id: piece.id,
-        confirm: preview ? picked.user : pieceConfirm,
+        confirm: preview ? picked.user : confirmText,
         preview,
-        items: entries.filter((item) => pickedPaths.includes(item.path)).map((item) => ({ kind: item.kind, path: item.path })),
+        items: items.map((item) => ({ kind: item.kind, path: item.path })),
       })
       setPiece(null)
       onNotify(preview ? "Önizleme kuyruğa alındı. Dosyalar hesabın cpbackup-onizleme klasörüne çıkar." : "Parça geri yükleme kuyruğa alındı.")
@@ -207,38 +198,15 @@ export function Restore({ onNotify }: { onNotify: (message: string, error?: bool
         <p className="text-[11px] text-muted-foreground">Aramaya hesap adı yazın. Askıdaki hesaplar kırmızı görünür; yedeği varsa yine indirilebilir.</p>
       )}
 
-      <Dialog open={piece !== null} onOpenChange={(next) => !next && setPiece(null)}>
-        <DialogContent className="max-h-[80vh] overflow-auto">
-          <DialogHeader>
-            <DialogTitle>Parça geri yükleme</DialogTitle>
-            <DialogDescription>
-              Seçilen dosya, veritabanı veya posta kutusu çıkarılır. Önizleme canlı siteyi ve postayı değiştirmez.
-            </DialogDescription>
-          </DialogHeader>
-          {pieceNote ? <p className="text-sm text-muted-foreground">{pieceNote}</p> : null}
-          <div className="max-h-64 overflow-auto rounded-md border">
-            {entries.map((item) => (
-              <label key={`${item.kind}:${item.path}`} className="flex items-center gap-2 border-b px-3 py-2 text-sm last:border-0">
-                <input type="checkbox" checked={pickedPaths.includes(item.path)} onChange={() => togglePiece(item.path)} />
-                <span className="text-xs text-muted-foreground">{item.kind === "database" ? "Veritabanı" : item.kind === "mailbox" ? "Posta" : item.kind === "dir" ? "Klasör" : "Dosya"}</span>
-                <span className="min-w-0 flex-1 truncate">{item.path}</span>
-                <span className="text-xs text-muted-foreground">{formatBytes(item.size_bytes)}</span>
-              </label>
-            ))}
-          </div>
-          <div className="flex items-center justify-between rounded-md border px-3 py-2">
-            <span className="text-sm">Önizleme (cpbackup-onizleme)</span>
-            <Switch checked={preview} onCheckedChange={setPreview} />
-          </div>
-          {!preview ? (
-            <Input value={pieceConfirm} onChange={(event) => setPieceConfirm(event.target.value)} placeholder={picked?.user || "hesap adı"} />
-          ) : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPiece(null)}>Vazgeç</Button>
-            <Button onClick={startPiece} disabled={busy || pickedPaths.length === 0 || (!preview && pieceConfirm !== picked?.user)}>Uygula</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PieceDialog
+        open={piece !== null}
+        account={picked?.user || ""}
+        groups={groups}
+        note={pieceNote}
+        busy={busy}
+        onClose={() => setPiece(null)}
+        onApply={startPiece}
+      />
 
       <Dialog open={restore !== null} onOpenChange={(next) => !next && setRestore(null)}>
         <DialogContent>
