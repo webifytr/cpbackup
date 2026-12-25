@@ -58,7 +58,7 @@ def apply_selection(archive_path, account, selection):
         wanted.append((kind, path))
     root = os.path.join(home, "cpbackup-onizleme") if preview else home
     if preview:
-        os.makedirs(root, 0o755)
+        _make_dirs(root, home, account)
     mode = "r:gz" if archive_path.endswith(".gz") else "r:"
     applied = []
     with tarfile.open(archive_path, mode, encoding="utf-8", errors="surrogateescape") as archive:
@@ -103,15 +103,15 @@ def _extract_match(archive, members, wanted, root, preview, account):
         if not target.startswith(os.path.realpath(root) + os.sep) and target != os.path.realpath(root):
             raise ValueError("Hedef ev dizininin dışında.")
         if member.isdir():
-            os.makedirs(target, 0o755)
-            _own(account, target)
+            _make_dirs(target, root, account, member.mode)
             continue
-        os.makedirs(os.path.dirname(target), 0o755)
+        _make_dirs(os.path.dirname(target), root, account)
         source = archive.extractfile(member)
         if source is None:
             continue
         with open(target, "wb") as handle:
             shutil.copyfileobj(source, handle)
+        os.chmod(target, member.mode & 0o777)
         _own(account, target)
     if not found:
         raise ValueError("Arşivde parça yok: %s" % wanted)
@@ -146,6 +146,20 @@ def _import_database(archive, members, wanted):
     )
     if load.returncode != 0:
         raise ValueError("Veritabanı içeri alınamadı.")
+
+
+def _make_dirs(path, root, account, mode=0o755):
+    """Eksik klasörleri hesap adına açar. Var olan klasörün izin ve sahibine dokunmaz."""
+    path = os.path.realpath(path)
+    root = os.path.realpath(root)
+    missing = []
+    while path != root and not os.path.isdir(path):
+        missing.append(path)
+        path = os.path.dirname(path)
+    for index, item in enumerate(reversed(missing)):
+        os.mkdir(item)
+        os.chmod(item, (mode if index == len(missing) - 1 else 0o755) & 0o777)
+        _own(account, item)
 
 
 def _own(account, path):

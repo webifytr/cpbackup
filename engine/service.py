@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -20,6 +21,7 @@ from engine.config import (
     PKGACCT,
     RESTOREPKG,
     SPOOL,
+    TRANSFER_DIR,
     USER_DIR,
     VERSION,
 )
@@ -1102,6 +1104,7 @@ def enqueue_restore(run_id, confirm, force):
                 row["job_id"],
                 row["destination_id"],
                 row["account"],
+                "restore",
                 row["remote_path"],
                 1 if force else 0,
                 "Geri yükleme kuyruğa alındı. Kaynak kayıt #%s\n" % row["id"],
@@ -1292,6 +1295,7 @@ def restore_own(account, run_id, confirm):
                 row["job_id"],
                 row["destination_id"],
                 account,
+                "restore",
                 row["remote_path"],
                 "Kullanıcı geri yüklemeyi kuyruğa aldı. Kaynak kayıt #%s\n" % row["id"],
                 stamp,
@@ -1884,8 +1888,9 @@ def _perform_restore(run_id, hold):
         return
     workdir = os.path.join(SPOOL, "restore-%s" % run_id)
     os.makedirs(workdir, 0o700)
-    local_name = run["remote_path"].rsplit("/", 1)[-1]
-    local_path = os.path.join(workdir, local_name)
+    # restorepkg kullanıcı adını dosya adından okur. Tarih ve kayıt numarası adda kalmamalı.
+    suffix = ".tar.gz" if run["remote_path"].endswith(".gz") else ".tar"
+    local_path = os.path.join(workdir, "cpmove-%s%s" % (run["account"], suffix))
     try:
         _note(run_id, "Yedek FTP'den indiriliyor.")
         _download_with_retry(hold, dest, run["remote_path"], local_path)
@@ -1907,6 +1912,12 @@ def _perform_restore(run_id, hold):
             _finish(run_id, "failed", "Geri yükleme tamamlanamadı (kod %s)." % code)
             _notify("cPBackup geri yükleme başarısız: %s" % run["account"], "çıkış kodu %s" % code)
             return
+        problem = _restore_problem(output)
+        if problem:
+            _finish(run_id, "failed", problem)
+            log_line("geri yükleme hata id=%s hata=%s" % (run_id, problem))
+            _notify("cPBackup geri yükleme başarısız: %s" % run["account"], problem)
+            return
         _finish(run_id, "restored", None, size_bytes=os.path.getsize(local_path))
         log_line("geri yükleme tamam id=%s hesap=%s" % (run_id, run["account"]))
         _notify("cPBackup geri yükleme tamam: %s" % run["account"], "Kayıt #%s geri yüklendi." % run_id)
@@ -1916,6 +1927,34 @@ def _perform_restore(run_id, hold):
         log_line("geri yükleme hata id=%s hata=%s" % (run_id, exc))
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+
+def _restore_problem(output):
+    """restorepkg başarısız geri yüklemede de 0 döndürür. Sonuç aktarım kaydından okunur."""
+    unknown = "Geri yükleme sonucu doğrulanamadı. Çalıştırma günlüğüne bakın."
+    found = re.search(r"view_transfer\s+([A-Za-z0-9_]+)", output or "")
+    if not found:
+        return unknown
+    path = os.path.join(TRANSFER_DIR, found.group(1), "master.log")
+    success = False
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                try:
+                    contents = json.loads(line).get("contents")
+                except (ValueError, AttributeError):
+                    continue
+                if not isinstance(contents, dict):
+                    continue
+                if contents.get("action") == "failed-item":
+                    msg = contents.get("msg")
+                    reason = msg.get("failure") if isinstance(msg, dict) else None
+                    return str(reason or "cPanel geri yüklemeyi tamamlayamadı.")[:500]
+                if contents.get("action") == "success-item":
+                    success = True
+    except OSError:
+        return unknown
+    return None if success else unknown
 
 
 class _FtpHold(object):

@@ -2,6 +2,15 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimindedir. Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## 1.1.4 - 2026-12-25
+
+### Fixed
+
+- WHM ve cPanel ekranından tam geri yükleme “İşlem tamamlanamadı.” hatası veriyordu. Kuyruk kaydına işin türü yazılmıyordu.
+- İndirilen arşiv `cpmove-HESAP.tar.gz` adıyla açılır. Önceki adda tarih ve kayıt numarası kaldığı için cPanel hesabı yanlış adla arıyordu.
+- cPanel geri yüklemeyi tamamlayamadığında kayıt artık “geri yüklendi” görünmez. Sonuç cPanel aktarım kaydından okunur ve hata nedeni gösterilir.
+- Parça geri yükleme, hedef klasör zaten varken hata vermez. Yazılan dosya ve klasörler arşivdeki izinleri alır, sahibi hesap olur.
+
 ## 1.1.3 - 2026-11-16
 
 ### Fixed

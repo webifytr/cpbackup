@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 ROOT = "/opt/cpbackup"
 DATA_DIR = os.path.join(ROOT, "data")
 LOG_DIR = os.path.join(ROOT, "logs")
@@ -15,3 +15,4 @@ WHMAPI = "/usr/sbin/whmapi1"
 LOG_FILE = os.path.join(LOG_DIR, "cpbackup.log")
 CRON_LOG = os.path.join(LOG_DIR, "cron.log")
 USER_DIR = "/var/cpanel/users"
+TRANSFER_DIR = "/var/cpanel/transfer_sessions"
